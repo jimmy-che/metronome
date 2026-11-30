@@ -15,7 +15,7 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> {
   final _metronomePlugin = Metronome();
   bool isplaying = false;
-  int bpm = 120;
+  int bpm = 60;
   int vol = 50;
   int timeSignature = 4;
   String metronomeIcon = 'assets/metronome-left.png';
