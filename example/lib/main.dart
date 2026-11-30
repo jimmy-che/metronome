@@ -33,9 +33,24 @@ class _MyAppState extends State<MyApp> {
   String mainFileName = 'claves';
   String accentedFileName = 'woodblock_high';
   int currentTick = 0;
+  
+  SharedPreferences? _prefs;
+
   @override
   void initState() {
     super.initState();
+    _loadSettingsAndInit();
+  }
+
+  Future<void> _loadSettingsAndInit() async {
+    _prefs = await SharedPreferences.getInstance();
+
+    bpm = _prefs!.getInt('bpm') ?? 60;
+    vol = _prefs!.getInt('volume') ?? 50;
+    timeSignature = _prefs!.getInt('timeSignature') ?? 4;
+    mainFileName = _prefs!.getString('mainFile') ?? 'claves';
+    accentedFileName = _prefs!.getString('accentedFile') ?? 'woodblock_high';
+
     _metronomePlugin.init(
       'assets/audio/${mainFileName}44_wav.wav',
       accentedPath: 'assets/audio/${accentedFileName}44_wav.wav',
@@ -46,18 +61,29 @@ class _MyAppState extends State<MyApp> {
       sampleRate: 44100,
     );
     print("init:${_metronomePlugin.isInitialized}");
+
     _metronomePlugin.tickStream.listen(
       (int tick) {
         currentTick = tick;
         print("tick: $tick");
-        if (metronomeIcon == metronomeIconRight) {
-          metronomeIcon = metronomeIconLeft;
-        } else {
-          metronomeIcon = metronomeIconRight;
-        }
+        metronomeIcon = metronomeIcon == metronomeIconRight
+            ? metronomeIconLeft
+            : metronomeIconRight;
         setState(() {});
       },
     );
+
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _saveSettings() async {
+    final prefs = _prefs ?? await SharedPreferences.getInstance();
+    _prefs = prefs;
+    await prefs.setInt('bpm', bpm);
+    await prefs.setInt('volume', vol);
+    await prefs.setInt('timeSignature', timeSignature);
+    await prefs.setString('mainFile', mainFileName);
+    await prefs.setString('accentedFile', accentedFileName);
   }
 
   @override
